@@ -1,0 +1,5 @@
+train: datasets/detector/images/train
+val: datasets/detector/images/val
+
+nc: 4
+names: ['stamp', 'dry_seal', 'logo', 'signature']

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>PESO Bay Laguna - User Manual</title>
+<style>
+  :root{ --navy:#0b2545; --blue:#1d4e89; --amber:#f4a300; --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --bg:#f8fafc; }
+  *{ box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body{ margin:0; font-family:'Segoe UI',Tahoma,sans-serif; color:var(--ink); background:var(--bg); line-height:1.45; }
+  .page{ width:210mm; height:297mm; padding:14mm 14mm 18mm; margin:0 auto 8mm; background:#fff; position:relative; overflow:hidden; box-shadow:0 6px 24px rgba(0,0,0,.08); }
+  @media print{ body{background:#fff} .page{ margin:0; box-shadow:none; page-break-after:always; } }
+  h1,h2,h3{ margin:0 0 6px; line-height:1.2; }
+  h2{ font-size:18px; color:var(--navy); border-bottom:3px solid var(--amber); padding-bottom:5px; margin-bottom:10px; }
+  h3{ font-size:12px; color:var(--blue); text-transform:uppercase; letter-spacing:.4px; margin:10px 0 4px; }
+  p,li,td,th{ font-size:9.6px; }
+  ol,ul{ margin:4px 0; padding-left:16px; }
+  li{ margin-bottom:2px; }
+
+  /* cover */
+  .cover{ background:linear-gradient(150deg,#0b2545 0%,#1d4e89 60%,#2a6fb0 100%); color:#fff; padding:14mm; display:flex; flex-direction:column; }
+  .cover .top{ text-align:center; margin-top:6mm; }
+  .cover .logo{ width:80px; height:80px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:34px; margin:0 auto 14px; box-shadow:0 8px 26px rgba(0,0,0,.3); }
+  .cover h1{ font-size:34px; letter-spacing:.5px; }
+  .cover .sub{ font-size:13px; opacity:.93; margin-top:5px; }
+  .cover .tag{ display:inline-block; margin-top:16px; background:var(--amber); color:var(--navy); font-weight:700; padding:7px 20px; border-radius:999px; font-size:11.5px; }
+  .cover .hero{ margin-top:12mm; border-radius:12px; overflow:hidden; border:2px dashed rgba(255,255,255,.55); }
+  .cover .hero img{ display:block; width:100%; height:78mm; object-fit:cover; }
+  .imgph{ position:relative; }
+  .imgph .cap{ background:rgba(11,37,69,.82); color:#fff; font-size:8.5px; padding:4px 8px; text-align:center; letter-spacing:.3px; }
+  .cover .roles{ display:flex; gap:8px; margin-top:10mm; }
+  .cover .roles div{ flex:1; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25); border-radius:9px; padding:8px; text-align:center; font-size:9px; }
+  .cover .foot{ margin-top:auto; text-align:center; font-size:9px; opacity:.8; }
+
+  /* layout */
+  .two{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .card{ border:1px solid var(--line); border-left:4px solid var(--blue); border-radius:8px; padding:8px 10px; }
+  .card h3{ margin:0 0 3px; }
+  .card p{ margin:0; color:#374151; }
+  .note{ background:#fffbeb; border:1px solid #fde68a; border-left:4px solid var(--amber); border-radius:7px; padding:7px 9px; font-size:9.3px; margin:8px 0; }
+  .tip{ background:#eff6ff; border:1px solid #bfdbfe; border-left:4px solid var(--blue); border-radius:7px; padding:7px 9px; font-size:9.3px; margin:8px 0; }
+  table{ width:100%; border-collapse:collapse; margin:6px 0; }
+  th{ background:var(--navy); color:#fff; padding:5px 6px; text-align:left; }
+  td{ border:1px solid var(--line); padding:4px 6px; vertical-align:top; }
+  tr:nth-child(even) td{ background:#f8fafc; }
+  .badge{ background:var(--navy); color:#fff; font-size:8px; padding:2px 7px; border-radius:999px; }
+  .secimg{ border:2px dashed #cbd5e1; border-radius:10px; overflow:hidden; margin:8px 0; }
+  .secimg img{ display:block; width:100%; height:42mm; object-fit:cover; }
+  footer{ position:absolute; bottom:9mm; left:14mm; right:14mm; display:flex; justify-content:space-between; font-size:8.5px; color:var(--muted); border-top:1px solid var(--line); padding-top:4px; }
+</style>
+</head>
+<body>
+
+<!-- ================= PAGE 1 : COVER ================= -->
+<div class="page cover">
+  <div class="top">
+    <div class="logo">&#127963;</div>
+    <h1>PESO Bay Laguna</h1>
+    <div class="sub">Integrated Employment Information Management System</div>
+    <div class="tag">USER MANUAL</div>
+  </div>
+
+  <div class="hero imgph">
+    <img src="https://coresg-normal.trae.ai/api/ide/v1/text_to_image?prompt=modern%20municipal%20public%20employment%20service%20office%20interior%20in%20the%20Philippines%2C%20bright%20welcoming%20lobby%2C%20staff%20assisting%20students%20at%20a%20service%20counter%2C%20professional%20photograph&image_size=landscape_16_9" alt="PESO Office" />
+    <div class="cap">&#128247; IMAGE PLACEHOLDER &mdash; replace with your system / office photo</div>
+  </div>
+
+  <div class="roles">
+    <div>&#127760; <b>Web Admin Portal</b><br>PESO Staff &amp; Administrator</div>
+    <div>&#128241; <b>GoScan Mobile App</b><br>Applicants &amp; Scholars</div>
+  </div>
+
+  <div class="foot">
+    Public Employment Service Office &middot; Bay, Laguna<br>
+    Special Program for Employment of Students (SPES)
+  </div>
+</div>
+
+<!-- ================= PAGE 2 : WEB ADMIN PORTAL ================= -->
+<div class="page">
+  <h2>Part 1 &mdash; Web Admin Portal</h2>
+
+  <h3>1. Logging In</h3>
+  <ol>
+    <li>Open the PESO system URL in your browser.</li>
+    <li>Enter your registered <b>Email</b> and <b>Password</b>, then click <b>Log In</b>.</li>
+    <li>Check <b>Remember Me</b> only on a private device.</li>
+    <li>You are redirected to the <b>Dashboard</b>.</li>
+  </ol>
+  <div class="tip">&#128274; Access is role-based. Only the <b>Administrator</b> role sees the management modules below.</div>
+
+  <h3>2. Module Guide</h3>
+  <table>
+    <tr><th style="width:32%">Module</th><th>What you do here</th></tr>
+    <tr><td><b>Dashboard</b></td><td>Live statistics, alerts, and quick access to active tasks.</td></tr>
+    <tr><td><b>SPES Batch</b></td><td>Start a new batch, set application &amp; orientation dates, close applications, end batch.</td></tr>
+    <tr><td><b>Application Management</b></td><td>Screen applicants through Requirements &rarr; Interview &rarr; Exam &rarr; Contract, then <b>Convert to SPES</b> to assign a SPES ID No.</td></tr>
+    <tr><td><b>Renewal Management</b></td><td>Process existing scholars: Apply Renewal &rarr; Complete Requirements &rarr; Approve Verification &rarr; Contract Signed &rarr; Renew.</td></tr>
+    <tr><td><b>SPES Management</b></td><td>Track availments 1&ndash;4. Use <b>Bulk Complete</b> to finish an availment &mdash; the scholar advances and is flagged <i>For Renewal</i>.</td></tr>
+    <tr><td><b>Deployment</b></td><td>Assign scholars to host organizations; update, terminate, or complete deployments.</td></tr>
+    <tr><td><b>Attendance Tracking</b></td><td>Encode daily time-in/time-out (DTR) that feeds payroll computation.</td></tr>
+    <tr><td><b>Payroll</b></td><td>Create periods, generate salaries, and release payments (SPES 60/40 sharing).</td></tr>
+    <tr><td><b>Documents &amp; Schools</b></td><td>Bulk verify/reject submitted documents and send Letter of Verification alerts.</td></tr>
+    <tr><td><b>Announcements</b></td><td>Publish posts shown on the public website and mobile app.</td></tr>
+    <tr><td><b>Messages</b></td><td>Chat with scholars; create group conversations.</td></tr>
+    <tr><td><b>Reports &amp; Analytics</b></td><td>View trends and export applicant, scholar, SPES, and employment data.</td></tr>
+    <tr><td><b>Accounts &amp; Logs</b></td><td>Archive accounts, view activity logs, login activity, and office logbook.</td></tr>
+    <tr><td><b>Settings</b></td><td>Update your profile, email, password, and profile picture.</td></tr>
+  </table>
+
+  <div class="secimg imgph">
+    <img src="https://coresg-normal.trae.ai/api/ide/v1/text_to_image?prompt=laptop%20on%20a%20desk%20showing%20a%20government%20records%20management%20web%20dashboard%20with%20charts%20and%20data%20tables%2C%20clean%20bright%20office%2C%20soft%20daylight%2C%20professional%20photograph&image_size=landscape_16_9" alt="Web Dashboard" />
+    <div class="cap">&#128247; IMAGE PLACEHOLDER &mdash; replace with your Web Dashboard screenshot</div>
+  </div>
+
+  <div class="note">&#128161; Most actions support <b>bulk selection</b> &mdash; tick multiple rows, then choose an action from the Bulk Action dropdown.</div>
+
+  <footer><span>PESO Bay Laguna &mdash; User Manual</span><span>Web Admin Portal &middot; Page 2</span></footer>
+</div>
+
+<!-- ================= PAGE 3 : MOBILE APP ================= -->
+<div class="page">
+  <h2>Part 2 &mdash; GoScan Mobile App</h2>
+
+  <h3>3. Register &amp; Log In</h3>
+  <ol>
+    <li>Install <b>GoScan</b> on your Android phone and open it.</li>
+    <li>Tap <b>Register</b>, fill in your name, email, and password.</li>
+    <li>Open the verification link sent to your email.</li>
+    <li>Log in with your credentials.</li>
+  </ol>
+  <div class="note">&#128231; No email? Tap <b>Resend Verification</b>. Forgot your password? Use <b>Forgot Password</b>.</div>
+
+  <div class="two">
+    <div>
+      <h3>4. New Applicant</h3>
+      <ul>
+        <li><b>Personal Information</b> &mdash; encode your personal details accurately.</li>
+        <li><b>Family Information</b> &mdash; parents/guardian and beneficiary details.</li>
+        <li><b>Education Information</b> &mdash; school and academic details.</li>
+        <li><b>Contact Information</b> &mdash; phone, email, and address.</li>
+        <li><b>To Submit</b> &mdash; scan and submit required documents.</li>
+        <li><b>Exam &amp; Interview</b> &mdash; view schedules and results.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>5. Scholar</h3>
+      <ul>
+        <li><b>Dashboard</b> &mdash; your status, availments, and announcements.</li>
+        <li><b>Availments</b> &mdash; view your 1st&ndash;4th availment periods.</li>
+        <li><b>Deployment</b> &mdash; your host organization and schedule.</li>
+        <li><b>Allowance</b> &mdash; released and pending allowance records.</li>
+        <li><b>To Submit</b> &mdash; track missing or submitted requirements.</li>
+        <li><b>Renewal Decision</b> &mdash; confirm if you will renew.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="secimg imgph">
+    <img src="https://coresg-normal.trae.ai/api/ide/v1/text_to_image?prompt=hand%20holding%20a%20smartphone%20showing%20a%20scholarship%20mobile%20app%20dashboard%20screen%2C%20close%20up%2C%20bright%20natural%20lighting%2C%20professional%20photograph&image_size=landscape_4_3" alt="Mobile App" />
+    <div class="cap">&#128247; IMAGE PLACEHOLDER &mdash; replace with your Mobile App screenshot</div>
+  </div>
+
+  <h3>6. Chat, Notifications &amp; Settings</h3>
+  <table>
+    <tr><th style="width:26%">Feature</th><th>How to use</th></tr>
+    <tr><td><b>&#128172; Messages</b></td><td>Tap the Messages icon in the top bar, open a conversation or start one with PESO Admin, then send text or images.</td></tr>
+    <tr><td><b>&#128276; Notifications</b></td><td>Tap the bell icon to see updates on your application, documents, and announcements. Tap an item to open it or mark all as read.</td></tr>
+    <tr><td><b>&#9881; Settings</b></td><td>Update personal, family, education, or contact info; change your password; log out securely.</td></tr>
+  </table>
+
+  <footer><span>PESO Bay Laguna &mdash; User Manual</span><span>GoScan Mobile App &middot; Page 3</span></footer>
+</div>
+
+<!-- ================= PAGE 4 : GOSCAN + HELP ================= -->
+<div class="page">
+  <h2>GoScan Scanning &amp; Help</h2>
+
+  <h3>7. Scanning a Document (AI-Assisted)</h3>
+  <div class="two">
+    <div>
+      <ol>
+        <li>Tap <b>GoScan</b> in the bottom navigation.</li>
+        <li>Select the <b>document type</b> (Application Form, Registration Form, Barangay Indigency, Birth Certificate, etc.).</li>
+        <li>Fit the document inside the frame and tap <b>capture</b>.</li>
+        <li>The app verifies the text, logo, stamp, and dry seal.</li>
+        <li>Review the extracted fields and correct them if needed.</li>
+        <li>Tap <b>Submit</b> to send the document to PESO.</li>
+      </ol>
+      <div class="tip">&#128247; <b>Capture tips:</b> use good lighting, keep the document flat, avoid shadows, and include the full page with the logo and stamp visible.</div>
+    </div>
+    <div class="secimg imgph" style="margin-top:0;">
+      <img src="https://coresg-normal.trae.ai/api/ide/v1/text_to_image?prompt=smartphone%20camera%20scanning%20an%20official%20school%20document%20with%20a%20stamp%20on%20a%20flat%20desk%2C%20close%20up%2C%20bright%20even%20lighting%2C%20professional%20photograph&image_size=portrait_4_3" alt="GoScan Scanning" />
+      <div class="cap">&#128247; IMAGE PLACEHOLDER &mdash; replace with your GoScan screenshot</div>
+    </div>
+  </div>
+
+  <h3>8. Troubleshooting</h3>
+  <table>
+    <tr><th style="width:36%">Problem</th><th>Solution</th></tr>
+    <tr><td>Can't log in</td><td>Confirm your email is verified, reset your password, and check your internet connection.</td></tr>
+    <tr><td>Verification email not received</td><td>Check your spam folder, then tap <b>Resend Verification</b>.</td></tr>
+    <tr><td>"Not logged in" message</td><td>Log out and log in again to refresh your session.</td></tr>
+    <tr><td>Document rejected</td><td>Retake the photo with better lighting; ensure the logo, stamp, and seal are clear and untampered.</td></tr>
+    <tr><td>Data not saving</td><td>Check your connection and retry. On the web, refresh the page.</td></tr>
+    <tr><td>Module not visible (web)</td><td>Your account may lack the required role &mdash; contact the PESO Administrator.</td></tr>
+  </table>
+
+  <h3>9. Support</h3>
+  <div class="two">
+    <div class="card"><h3>&#9742; PESO Bay, Laguna</h3><p>Visit the Public Employment Service Office at the Municipal Hall of Bay, Laguna for in-person assistance.</p></div>
+    <div class="card"><h3>&#127760; Online Help</h3><p>Use the in-app <b>Messages</b> feature to reach PESO staff, or visit the official website's Contact page.</p></div>
+  </div>
+
+  <div class="note">&#128274; <b>Data Privacy:</b> All personal information is protected under Republic Act 10173 (Data Privacy Act of 2012) and is used solely for SPES program administration.</div>
+
+  <footer><span>PESO Bay Laguna &mdash; User Manual</span><span>GoScan &amp; Support &middot; Page 4</span></footer>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,801 @@
+// PESO Bay Laguna - SPES Management System Database Schema
+// Generated for dbdiagram.io
+// Visit https://dbdiagram.io and paste this code to visualize the ERD
+
+Project PESO_Bay_SPES {
+  database_type: 'MySQL'
+  Note: 'PESO Bay Laguna - SPES (Special Program for Employment of Students) Management System'
+}
+
+// ============================================
+// AUTHENTICATION & USER MANAGEMENT
+// ============================================
+
+Table users {
+  user_id bigint [pk, increment]
+  firstname varchar(255)
+  lastname varchar(255)
+  email varchar(255) [unique]
+  email_verified_at timestamp [null]
+  password varchar(255)
+  role enum('Admin','Applicant','SPES','School Verifier') [default: 'SPES']
+  status enum('Active','Archived') [default: 'Active']
+  remember_token varchar(100) [null]
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Main users table for authentication'
+}
+
+Table admin_personalinfo_tbl {
+  admin_info_id bigint [pk, increment]
+  user_id bigint [ref: > users.user_id]
+  profile_picture varchar(255) [null]
+  phone varchar(255) [null]
+  bio text [null]
+  department varchar(255) [null]
+  position varchar(255) [null]
+
+  Note: 'Admin staff personal information'
+}
+
+Table sessions {
+  id varchar(255) [pk]
+  user_id bigint [null]
+  ip_address varchar(45) [null]
+  user_agent text [null]
+  payload longtext
+  last_activity int
+}
+
+Table password_reset_tokens {
+  email varchar(255) [pk]
+  token varchar(255)
+  created_at timestamp [null]
+}
+
+// ============================================
+// BENEFICIARY & FAMILY INFORMATION
+// ============================================
+
+Table gsis_tbl {
+  gsis_id bigint [pk, increment]
+  firstname varchar(100)
+  middle varchar(100) [null]
+  lastname varchar(100)
+  suffix enum('None','Jr','Sr','III','IV','V','VI','VII','VIII','IX','X') [null]
+  relationship enum('Father','Mother','Grandfather','Grandmother','Brother','Sister','Friend','Colleague','Spouse','Partner')
+
+  Note: 'GSIS-related beneficiary information'
+}
+
+Table father_info_tbl {
+  father_id bigint [pk, increment]
+  firstname varchar(100)
+  middle varchar(100) [null]
+  lastname varchar(100)
+  suffix enum('None','Jr','Sr','III','IV','V','VI','VII','VIII','IX','X') [null]
+  contact varchar(15)
+  occupation varchar(100)
+}
+
+Table mother_info_tbl {
+  mother_id bigint [pk, increment]
+  firstname varchar(100)
+  middle varchar(100) [null]
+  lastname varchar(100)
+  suffix enum('None','Jr','Sr','III','IV','V','VI','VII','VIII','IX','X') [null]
+  contact varchar(15)
+  occupation varchar(100)
+}
+
+Table beneficiary_info_tbl {
+  beneficiary_id bigint [pk, increment]
+  gsis_id bigint [ref: > gsis_tbl.gsis_id]
+  father_id bigint [ref: > father_info_tbl.father_id]
+  mother_id bigint [ref: > mother_info_tbl.mother_id]
+  beneficiary_status enum('Living together','Solo Parent','Separated','Senior Citizen','Sugar Plantation Worker','Indigenous People','Displaced Worker','Local','OFW','Rebel Returnee','Victims of Armed Conflicts','Person with Disability')
+
+  Note: 'Links family and beneficiary information'
+}
+
+// ============================================
+// PERSONAL INFORMATION
+// ============================================
+
+Table personal_info_tbl {
+  personal_id bigint [pk, increment]
+  profile_pic varchar(255) [null]
+  firstname varchar(100)
+  middle varchar(100) [null]
+  lastname varchar(100)
+  suffix enum('Jr','Sr','III','IV','V','VI','VII','VIII','IX','X') [null]
+  sex enum('Male','Female')
+  birthdate date
+  birthplace varchar(100) [default: 'Bay Laguna']
+  age int
+  citizenship varchar(255) [default: 'Filipino']
+  civil_status enum('Single','Married','Widowed','Separated')
+
+  Note: 'SPES student personal information'
+}
+
+// ============================================
+// EDUCATION INFORMATION
+// ============================================
+
+Table elementary_info_tbl {
+  elementary_id bigint [pk, increment]
+  school varchar(200)
+  degree varchar(100)
+  year_lvl varchar(20)
+  date_attended_from year
+  date_attended_to year
+}
+
+Table secondary_info_tbl {
+  secondary_id bigint [pk, increment]
+  school varchar(200)
+  degree varchar(100)
+  year_lvl varchar(20)
+  date_attended_from year
+  date_attended_to year
+}
+
+Table tertiary_info_tbl {
+  tertiary_id bigint [pk, increment]
+  school varchar(200) [null]
+  degree varchar(100) [null]
+  year_lvl varchar(20) [null]
+  date_attended_from year
+  date_attended_to year
+}
+
+Table techvoc_info_tbl {
+  techvoc_id bigint [pk, increment]
+  school varchar(200) [null]
+  degree varchar(100) [null]
+  year_lvl varchar(20) [null]
+  date_attended_from year
+  date_attended_to year
+}
+
+Table education_info_tbl {
+  education_id bigint [pk, increment]
+  elementary_id bigint [ref: > elementary_info_tbl.elementary_id]
+  secondary_id bigint [ref: > secondary_info_tbl.secondary_id]
+  tertiary_id bigint [ref: > tertiary_info_tbl.tertiary_id, null]
+  techvoc_id bigint [ref: > techvoc_info_tbl.techvoc_id, null]
+
+  Note: 'Consolidates all education levels'
+}
+
+// ============================================
+// SPES CORE INFORMATION
+// ============================================
+
+Table spes_info_tbl {
+  spes_info_id bigint [pk, increment]
+  user_id bigint [ref: > users.user_id]
+  personal_id bigint [ref: > personal_info_tbl.personal_id]
+  beneficiary_id bigint [ref: > beneficiary_info_tbl.beneficiary_id]
+  education_id bigint [ref: > education_info_tbl.education_id]
+  student_type enum('Student','ALS Student','Out of School') [default: 'Student']
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Main SPES applicant/student information hub'
+}
+
+Table skills_tbl {
+  skill_id bigint [pk, increment]
+  spes_info_id bigint [ref: > spes_info_tbl.spes_info_id]
+  skill text [null]
+}
+
+Table contact_tbl {
+  contact_id bigint [pk, increment]
+  spes_info_id bigint [ref: > spes_info_tbl.spes_info_id]
+  phone varchar(15)
+  status enum('Active','Deactivated')
+}
+
+Table email_tbl {
+  email_id bigint [pk, increment]
+  spes_info_id bigint [ref: > spes_info_tbl.spes_info_id]
+  email varchar(100)
+  email_verified_at timestamp
+  status enum('Active','Deactivated')
+}
+
+Table socmed_tbl {
+  socmed_id bigint [pk, increment]
+  spes_info_id bigint [ref: > spes_info_tbl.spes_info_id]
+  socmed varchar(100)
+  socmed_name varchar(100)
+  status enum('Active','Deactivated')
+}
+
+Table address_tbl {
+  address_id bigint [pk, increment]
+  spes_info_id bigint [ref: > spes_info_tbl.spes_info_id]
+  address_type enum('Permanent','Present','Inactive') [default: 'Present']
+  house_no varchar(100)
+  barangay varchar(100)
+  municipality varchar(100) [default: 'Bay']
+  province varchar(100) [default: 'Laguna']
+  postal_code varchar(100) [default: '4033']
+  region varchar(100) [default: 'Region IV-A']
+  country varchar(100) [default: 'Philippines']
+}
+
+// ============================================
+// SPES BATCH & PROGRAM MANAGEMENT
+// ============================================
+
+Table spes_batch_tbl {
+  spes_batch_id bigint [pk, increment]
+  spes_batch varchar(255)
+  status enum('Ongoing','Completed') [default: 'Ongoing']
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'SPES program batches/cycles'
+}
+
+Table spes_tbl {
+  spes_id bigint [pk, increment]
+  user_id bigint [ref: > users.user_id]
+  spes_info_id bigint [ref: > spes_info_tbl.spes_info_id]
+  spes_batch_id bigint [ref: > spes_batch_tbl.spes_batch_id]
+  spes_id_no varchar(30) [unique]
+  classification enum('SHS','College')
+  district enum('Local','Provincial')
+  status enum('Ongoing','Completed','For Renewal','Archived')
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Enrolled SPES students'
+}
+
+// ============================================
+// APPLICATION PROCESS
+// ============================================
+
+Table application_date_tbl {
+  application_date_id bigint [pk, increment]
+  spes_batch_id bigint [ref: > spes_batch_tbl.spes_batch_id]
+  batch varchar(10)
+  max_per_batch int
+  district enum('Local','Provincial')
+  application_date_from date
+  application_date_to date
+  status enum('Open','Closed')
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Application period configuration'
+}
+
+Table spes_new_applicant_tbl {
+  applicant_id bigint [pk, increment]
+  spes_info_id bigint [ref: > spes_info_tbl.spes_info_id]
+  requirement_status enum('Pending','Complete','Incomplete')
+  exam_status enum('Pending','Ongoing','Done','Passed','Failed')
+  interview_status enum('Pending','Ongoing','Done','Passed','Failed')
+  classification enum('SHS','College')
+  spes_batch_id bigint [ref: > spes_batch_tbl.spes_batch_id]
+  batch varchar(10)
+  district enum('Local','Provincial')
+  status enum('Pending','For Examination','Scheduled Examination','For Interview','Scheduled Interview','For Verification','Approved','Rejected','Archived')
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'New SPES applicants tracking'
+}
+
+Table spes_exam_tbl {
+  exam_id bigint [pk, increment]
+  applicant_id bigint [ref: > spes_new_applicant_tbl.applicant_id]
+  examinee varchar(255) [null]
+  exam_batch varchar(255) [null]
+  exam_schedule datetime [null]
+  exam_location varchar(255) [null]
+  exam_building varchar(255) [null]
+  exam_room varchar(255) [null]
+  results enum('Pending','For Exam','Passed','Failed','Ongoing')
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table spes_interview_tbl {
+  interview_id bigint [pk, increment]
+  applicant_id bigint [ref: > spes_new_applicant_tbl.applicant_id]
+  interviewee varchar(255) [null]
+  interview_batch varchar(255) [null]
+  interview_schedule datetime [null]
+  interview_location varchar(255) [null]
+  interview_building varchar(255) [null]
+  interview_room varchar(255) [null]
+  results enum('Pending','For Interview','Passed','Failed','Ongoing')
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table spes_orientation_tbl {
+  orientation_id bigint [pk, increment]
+  spes_info_id bigint [ref: > spes_info_tbl.spes_info_id]
+  district enum('Local','Provincial') [null]
+  orientation_schedule datetime [null]
+  orientation_location varchar(255) [null]
+  orientation_building varchar(255) [null]
+  orientation_room varchar(255) [null]
+  results enum('Pending','Ongoing','Done','Archived')
+  created_at timestamp
+  updated_at timestamp
+}
+
+// ============================================
+// REQUIREMENTS - NEW APPLICANTS
+// ============================================
+
+Table folder1_tbl {
+  folder1_id bigint [pk, increment]
+  application_form enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  employment_cert enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  school_cert enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table folder2_tbl {
+  folder2_id bigint [pk, increment]
+  first_sem_regform enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  second_sem_regform enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  first_sem_cog enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  first_quarter_cog enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  first_quarter_coe enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table folder3_tbl {
+  folder3_id bigint [pk, increment]
+  birth_cert enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  brgy_indigency enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table folder4_tbl {
+  folder4_id bigint [pk, increment]
+  application_form enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  coe enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  school_cert enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  first_sem_regform enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  second_sem_regform enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  brgy_indigency enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  first_sem_cog enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  first_quarter_cog enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  first_quarter_coe enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  birth_cert enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table spes_requirement_tbl {
+  spes_requirement_id bigint [pk, increment]
+  applicant_id bigint [ref: > spes_new_applicant_tbl.applicant_id]
+  folder1_id bigint [ref: > folder1_tbl.folder1_id]
+  folder1_status enum('Incomplete','Complete')
+  folder2_id bigint [ref: > folder2_tbl.folder2_id]
+  folder2_status enum('Incomplete','Complete')
+  folder3_id bigint [ref: > folder3_tbl.folder3_id]
+  folder3_status enum('Incomplete','Complete')
+  folder4_id bigint [ref: > folder4_tbl.folder4_id]
+  folder4_status enum('Incomplete','Complete')
+  due_date datetime
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Tracks all requirements for new applicants'
+}
+
+// ============================================
+// RENEWAL PROCESS
+// ============================================
+
+Table renewal_date_tbl {
+  renewal_date_id bigint [pk, increment]
+  spes_batch_id bigint [ref: > spes_batch_tbl.spes_batch_id]
+  batch varchar(10)
+  max_per_batch int
+  district enum('Local','Provincial')
+  renewal_date_from date
+  renewal_date_to date
+  status enum('Open','Closed')
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table renewal_folder1_tbl {
+  folder1_id bigint [pk, increment]
+  application_form enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  employment_cert enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  school_cert enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table renewal_folder2_tbl {
+  folder2_id bigint [pk, increment]
+  first_sem_regform enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  second_sem_regform enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  first_sem_cog enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  first_quarter_cog enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  first_quarter_coe enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table renewal_folder3_tbl {
+  folder3_id bigint [pk, increment]
+  birth_cert enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  brgy_indigency enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table renewal_folder4_tbl {
+  folder4_id bigint [pk, increment]
+  endorsement_renewal enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  application_form enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  coe enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  school_cert enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  first_sem_regform enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  second_sem_regform enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  brgy_indigency enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  first_sem_cog enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  first_quarter_cog enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  first_quarter_coe enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  birth_cert enum('Not Submitted','Submitted','Under Review','Incomplete','Approved','Rejected')
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table renewal_requirement_tbl {
+  spes_requirement_id bigint [pk, increment]
+  scholar_id bigint
+  folder1_id bigint [ref: > renewal_folder1_tbl.folder1_id]
+  folder1_status enum('Incomplete','Complete')
+  folder2_id bigint [ref: > renewal_folder2_tbl.folder2_id]
+  folder2_status enum('Incomplete','Complete')
+  folder3_id bigint [ref: > renewal_folder3_tbl.folder3_id]
+  folder3_status enum('Incomplete','Complete')
+  folder4_id bigint [ref: > renewal_folder4_tbl.folder4_id]
+  folder4_status enum('Incomplete','Complete')
+  due_date datetime
+  created_at timestamp
+  updated_at timestamp
+}
+
+// ============================================
+// AVAILMENT (PROGRAM PARTICIPATION)
+// ============================================
+
+Table first_availment_tbl {
+  first_availment_id bigint [pk, increment]
+  scholar_id bigint
+  academic_year_id bigint
+  avail_from date [null]
+  avail_to date [null]
+  status enum('Ongoing','For Renewal','Completed','Archived')
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table second_availment_tbl {
+  second_availment_id bigint [pk, increment]
+  scholar_id bigint
+  academic_year_id bigint
+  avail_from date [null]
+  avail_to date [null]
+  status enum('Ongoing','For Renewal','Completed','Archived')
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table third_availment_tbl {
+  third_availment_id bigint [pk, increment]
+  scholar_id bigint
+  academic_year_id bigint
+  avail_from date [null]
+  avail_to date [null]
+  status enum('Ongoing','For Renewal','Completed','Archived')
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table fourth_availment_tbl {
+  fourth_availment_id bigint [pk, increment]
+  scholar_id bigint
+  academic_year_id bigint
+  avail_from date [null]
+  avail_to date [null]
+  status enum('Ongoing','For Renewal','Completed','Archived')
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table spes_availment_tbl {
+  availment_id bigint [pk, increment]
+  spes_id bigint [ref: > spes_tbl.spes_id]
+  classification enum('SHS','College')
+  first_availment_id bigint
+  first_availment_status enum('Ongoing','For Renewal','Completed','Archived')
+  second_availment_id bigint [null]
+  second_availment_status enum('Ongoing','For Renewal','Completed','Archived') [null]
+  third_availment_id bigint [null]
+  third_availment_status enum('Ongoing','For Renewal','Completed','Archived') [null]
+  fourth_availment_id bigint [null]
+  fourth_availment_status enum('Ongoing','For Renewal','Completed','Archived') [null]
+  status enum('Ongoing','For Renewal','Completed','Archived')
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Consolidates all availment periods for a SPES student'
+}
+
+// ============================================
+// DEPLOYMENT & ORGANIZATIONS
+// ============================================
+
+Table organization_tbl {
+  org_id bigint [pk, increment]
+  org_name varchar(200)
+  org_type enum('Government','Private','NGO','School','Other')
+  contact_person varchar(100) [null]
+  contact_number varchar(20) [null]
+  email varchar(100) [null]
+  address text [null]
+  status enum('Active','Inactive') [default: 'Active']
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Partner organizations where SPES students are deployed'
+}
+
+Table deployment_tbl {
+  deployment_id bigint [pk, increment]
+  spes_id bigint [ref: > spes_tbl.spes_id]
+  availment_id bigint [ref: > spes_availment_tbl.availment_id]
+  org_id bigint [ref: > organization_tbl.org_id]
+  position_title varchar(150)
+  department varchar(100) [null]
+  start_date date
+  end_date date
+  supervisor_name varchar(100) [null]
+  supervisor_contact varchar(20) [null]
+  work_schedule text [null, note: 'JSON: days and time']
+  status enum('Active','Completed','Terminated') [default: 'Active']
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'SPES student deployment to partner organizations'
+}
+
+// ============================================
+// ATTENDANCE & PAYROLL
+// ============================================
+
+Table spes_dtr_tbl {
+  dtr_id bigint [pk, increment]
+  spes_id bigint [ref: > spes_tbl.spes_id]
+  deployment_id bigint [ref: > deployment_tbl.deployment_id]
+  day int [note: 'Day number: 1, 2, 3...']
+  date_worked date
+  time_in_am time [null]
+  time_out_am time [null]
+  time_in_pm time [null]
+  time_out_pm time [null]
+  hours_worked decimal(4,2) [default: 0.00]
+  late_minutes int [default: 0]
+  undertime_hours decimal(4,2) [default: 0.00]
+  undertime_minutes int [default: 0]
+  status enum('Present','Absent','Late','Leave','Holiday') [default: 'Present']
+  remarks text [null]
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Daily Time Record for SPES students'
+}
+
+Table payroll_period_tbl {
+  period_id bigint [pk, increment]
+  spes_batch_id bigint [ref: > spes_batch_tbl.spes_batch_id]
+  period_name varchar(100) [note: 'e.g., May 1-15, 2024']
+  period_type enum('Weekly','Bi-Weekly','Monthly') [default: 'Bi-Weekly']
+  start_date date
+  end_date date
+  cutoff_date date
+  release_date date [null]
+  status enum('Draft','Processing','Approved','Released') [default: 'Draft']
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Payroll period management'
+}
+
+Table payroll_tbl {
+  payroll_id bigint [pk, increment]
+  period_id bigint [ref: > payroll_period_tbl.period_id]
+  spes_id bigint [ref: > spes_tbl.spes_id]
+  deployment_id bigint [ref: > deployment_tbl.deployment_id]
+  days_worked int [default: 0]
+  hours_worked decimal(8,2) [default: 0.00]
+  hourly_rate decimal(6,2) [default: 0.00]
+  gross_pay decimal(10,2) [default: 0.00]
+  late_deductions decimal(10,2) [default: 0.00]
+  undertime_deductions decimal(10,2) [default: 0.00]
+  other_deductions decimal(10,2) [default: 0.00]
+  total_deductions decimal(10,2) [default: 0.00]
+  net_pay decimal(10,2) [default: 0.00]
+  payment_method enum('Cash','Bank Transfer','GCash','Check') [default: 'Cash']
+  bank_name varchar(100) [null]
+  account_number varchar(50) [null]
+  payment_date date [null]
+  payment_status enum('Pending','Paid','Failed') [default: 'Pending']
+  remarks text [null]
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'SPES student payroll records'
+}
+
+// ============================================
+// ANNOUNCEMENTS & NOTIFICATIONS
+// ============================================
+
+Table announcements_tbl {
+  announcement_id bigint [pk, increment]
+  title varchar(255)
+  content text
+  announcement_type enum('General','Urgent','Event','Application','Orientation','Deployment','Payroll') [default: 'General']
+  target_audience enum('All','Applicants','SPES','Staff') [default: 'All']
+  spes_batch_id bigint [ref: > spes_batch_tbl.spes_batch_id, null]
+  district enum('All','Local','Provincial') [default: 'All']
+  priority enum('Low','Normal','High','Critical') [default: 'Normal']
+  publish_date datetime
+  expiry_date datetime [null]
+  is_published boolean [default: 0]
+  created_by bigint [ref: > users.user_id]
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'System-wide announcements'
+}
+
+Table notification_tbl {
+  notification_id bigint [pk, increment]
+  user_id bigint [ref: > users.user_id]
+  title varchar(255)
+  message text
+  type enum('Information','Warning','Error','Success','System','Failed')
+  is_read boolean [default: false]
+  read_at datetime [null]
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'User-specific notifications'
+}
+
+// ============================================
+// ACTIVITY LOGGING & SECURITY
+// ============================================
+
+Table activity_logs_tbl {
+  log_id bigint [pk, increment]
+  user_id bigint [ref: > users.user_id, null]
+  log_type enum('Authentication','User Management','Application','Document','Deployment','Attendance','Payroll','System')
+  action varchar(100) [note: 'CREATE, UPDATE, DELETE, VIEW, etc.']
+  table_name varchar(50) [null]
+  record_id bigint [null]
+  description text
+  old_values json [null]
+  new_values json [null]
+  ip_address varchar(45) [null]
+  user_agent text [null]
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Comprehensive activity logging'
+}
+
+Table login_activity_tbl {
+  login_id bigint [pk, increment]
+  user_id bigint [ref: > users.user_id, null]
+  login_status enum('Success','Failed','Blocked')
+  username_attempted varchar(100)
+  failure_reason varchar(255) [null]
+  session_id varchar(255) [null]
+  ip_address varchar(45)
+  user_agent text [null]
+  device_type varchar(50) [null, note: 'Mobile, Desktop, Tablet']
+  browser varchar(50) [null]
+  os_platform varchar(50) [null]
+  login_time timestamp
+  logout_time timestamp [null]
+
+  Note: 'Login/logout tracking for security'
+}
+
+Table peso_logbook_tbl {
+  logbook_id bigint [pk, increment]
+  log_date date
+  log_time time
+  visitor_type enum('Walk-in Applicant','SPES Student','Partner Organization','Government Official','General Public','Other')
+  visitor_name varchar(150)
+  contact_number varchar(20) [null]
+  address text [null]
+  organization varchar(200) [null]
+  purpose enum('Application Inquiry','Document Submission','Follow-up','Interview','Examination','Orientation','Complaint','Partnership Inquiry','Other')
+  purpose_details text [null]
+  time_in time
+  time_out time [null]
+  attended_by bigint [ref: > users.user_id, null]
+  action_taken text [null]
+  remarks text [null]
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'PESO office visitor logbook'
+}
+
+// ============================================
+// CACHE & JOBS (Laravel Framework)
+// ============================================
+
+Table cache {
+  key varchar(255) [pk]
+  value text
+  expiration int
+}
+
+Table cache_locks {
+  key varchar(255) [pk]
+  owner varchar(255)
+  expiration int
+}
+
+Table jobs {
+  id bigint [pk, increment]
+  queue varchar(255)
+  payload longtext
+  attempts tinyint
+  reserved_at int [null]
+  available_at int
+  created_at int
+}
+
+Table job_batches {
+  id varchar(255) [pk]
+  name varchar(255)
+  total_jobs int
+  pending_jobs int
+  failed_jobs int
+  failed_job_ids longtext
+  options text [null]
+  cancelled_at int [null]
+  created_at int
+  finished_at int [null]
+}
+
+Table failed_jobs {
+  id bigint [pk, increment]
+  uuid varchar(255) [unique]
+  connection text
+  queue text
+  payload longtext
+  exception longtext
+  failed_at timestamp
+}

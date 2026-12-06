@@ -1,0 +1,26 @@
+{
+  "server": {
+    "host": "192.168.100.192",
+    "port": "8000",
+    "protocol": "http"
+  },
+  "vite": {
+    "host": "192.168.100.192",
+    "port": "5173"
+  },
+  "instructions": {
+    "change_network": "When you switch networks:",
+    "steps": [
+      "1. Update 'host' values in this file",
+      "2. Update IP in vite.config.js (SERVER_IP constant)",
+      "3. Update IP in composer.json (dev command)",
+      "4. Update IP in goscan_app/lib/config/api_config.dart",
+      "5. Run: composer run dev"
+    ],
+    "current_urls": {
+      "web": "http://192.168.100.192:8000",
+      "api": "http://192.168.100.192:8000/api",
+      "vite": "http://192.168.100.192:5173"
+    }
+  }
+}

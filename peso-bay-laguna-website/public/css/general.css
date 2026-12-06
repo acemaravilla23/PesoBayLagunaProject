@@ -1,0 +1,28 @@
+/* Input label style */
+.input-label {
+    display: block;
+    margin-bottom: var(--space-4xs);
+    color: var(--color-txtbox-label);
+}
+
+/* Input field style */
+.input-field {
+    background-color: var(--color-txtbox-bg);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-dark);
+    width: 100%;
+    transition: box-shadow 0.7s ease;
+}
+
+/* Input label focus */
+.input-field:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(203, 213, 225, 0.5);
+    color: var(--color-text);
+}
+
+
+
+
+
+

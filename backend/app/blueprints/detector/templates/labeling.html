@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YOLO Multi-Class Labeling Tool</title>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; background: #f0f0f0; }
+        #container { position: relative; display: inline-block; margin-top: 20px; border: 2px solid #333; }
+        canvas { display: block; cursor: crosshair; }
+        #controls { margin-top: 20px; text-align: center; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; margin: 0 5px; }
+        #status { margin-top: 10px; font-weight: bold; }
+        .instructions { margin-bottom: 20px; color: #555; max-width: 800px; text-align: left; background: #fff; padding: 15px; border-radius: 5px; }
+        .class-selector { margin-bottom: 10px; padding: 10px; background: #e0e0e0; border-radius: 5px; }
+        .active-class { font-weight: bold; color: #fff; padding: 2px 5px; border-radius: 3px; }
+        .cls-0 { background-color: #FF0000; } /* Stamp - Red */
+        .cls-1 { background-color: #00FF00; } /* Dry Seal - Green */
+        .cls-2 { background-color: #0000FF; } /* Logo - Blue */
+        .cls-3 { background-color: #FFFF00; color: black; } /* Signature - Yellow */
+    </style>
+</head>
+<body>
+
+    <h1>GoSCan Document Labeler</h1>
+    
+    <div class="instructions">
+        <strong>Instructions:</strong><br>
+        1. Select class using number keys: 
+           <span class="active-class cls-0">[1] Stamp</span> 
+           <span class="active-class cls-1">[2] Dry Seal</span> 
+           <span class="active-class cls-2">[3] Logo</span> 
+           <span class="active-class cls-3">[4] Signature</span><br>
+        2. Draw boxes around objects.<br>
+        3. Click 'Save & Next' (or press 'S').<br>
+        4. If no objects, click 'No Mark & Next' (or press 'D').<br>
+        5. 'Z' to undo last box. 'C' to clear all.
+    </div>
+
+    <div class="class-selector">
+        Current Class: <span id="currentClassDisplay" class="active-class cls-0">Stamp (1)</span>
+    </div>
+
+    <div>
+        <label>Dataset: 
+            <select id="subset" onchange="loadImages()">
+                <option value="train">Train</option>
+                <option value="val">Val</option>
+            </select>
+        </label>
+        <span id="progress">0 / 0</span>
+    </div>
+
+    <div id="container">
+        <canvas id="canvas"></canvas>
+    </div>
+
+    <div id="controls">
+        <button onclick="save(true)">Save (S)</button>
+        <button onclick="save(false)">No Mark / Skip (D)</button>
+        <button onclick="undo()">Undo (Z)</button>
+        <button onclick="clearBox()">Clear (C)</button>
+        <button onclick="prevImage()">Previous</button>
+        <button onclick="nextImage()">Next</button>
+    </div>
+    
+    <div id="status">Loading...</div>
+
+    <script>
+        let images = [];
+        let currentIndex = 0;
+        let currentImage = new Image();
+        let canvas = document.getElementById('canvas');
+        let ctx = canvas.getContext('2d');
+        let subset = 'train';
+        
+        let isDrawing = false;
+        let startX, startY;
+        let boxes = []; // Array of {x, y, w, h, cls}
+        let tempBox = null;
+        
+        let currentClass = 0;
+        const CLASS_NAMES = { 0: "Stamp", 1: "Dry Seal", 2: "Logo", 3: "Signature" };
+        const CLASS_COLORS = { 
+            0: "#FF0000", // Red
+            1: "#00FF00", // Green
+            2: "#0000FF", // Blue
+            3: "#FFFF00"  // Yellow
+        };
+
+        function updateClassDisplay() {
+            let el = document.getElementById('currentClassDisplay');
+            el.innerText = `${CLASS_NAMES[currentClass]} (${currentClass + 1})`;
+            el.className = `active-class cls-${currentClass}`;
+        }
+
+        function loadImages() {
+            subset = document.getElementById('subset').value;
+            fetch(`/api/images/${subset}`)
+                .then(r => r.json())
+                .then(data => {
+                    images = data;
+                    currentIndex = 0;
+                    document.getElementById('status').innerText = `Loaded ${images.length} images.`;
+                    if (images.length > 0) loadImage();
+                    else {
+                        // Clear canvas if no images
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        document.getElementById('progress').innerText = "0 / 0";
+                    }
+                });
+        }
+
+        function loadImage() {
+            if (currentIndex < 0) currentIndex = 0;
+            if (images.length === 0) return;
+            if (currentIndex >= images.length) {
+                alert("End of dataset!");
+                return;
+            }
+            
+            let filename = images[currentIndex];
+            document.getElementById('progress').innerText = `${currentIndex + 1} / ${images.length}`;
+            
+            // Check for existing label
+            fetch(`/api/check_existing/${subset}/${filename}`)
+                .then(r => r.json())
+                .then(data => {
+                    currentImage.src = `/images/${subset}/${filename}`;
+                    currentImage.onload = () => {
+                        canvas.width = currentImage.width;
+                        canvas.height = currentImage.height;
+                        // Adjust visual size if too big
+                        if (canvas.width > 1000) {
+                            canvas.style.width = '1000px';
+                            canvas.style.height = 'auto';
+                        } else {
+                            canvas.style.width = 'auto';
+                            canvas.style.height = 'auto';
+                        }
+                        
+                        boxes = [];
+                        tempBox = null;
+                        if (data.exists && data.boxes && data.boxes.length > 0) {
+                            boxes = data.boxes.map(b => {
+                                // b is [cls_id, x_center, y_center, w, h]
+                                let cls = b[0];
+                                let w = b[3] * canvas.width;
+                                let h = b[4] * canvas.height;
+                                let x = (b[1] * canvas.width) - (w / 2);
+                                let y = (b[2] * canvas.height) - (h / 2);
+                                return { x, y, w, h, cls };
+                            });
+                            document.getElementById('status').innerText = "Existing labels loaded.";
+                        } else if (data.exists) {
+                             document.getElementById('status').innerText = "Existing label (Empty/No Mark).";
+                        } else {
+                             document.getElementById('status').innerText = "Ready to label.";
+                        }
+                        redraw();
+                    };
+                });
+        }
+
+        function redraw() {
+            ctx.drawImage(currentImage, 0, 0);
+            boxes.forEach(box => {
+                drawBox(box, false);
+            });
+            if (tempBox) {
+                drawBox(tempBox, true);
+            }
+        }
+
+        function drawBox(box, isTemp) {
+            let color = CLASS_COLORS[box.cls] || "#FFFFFF";
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 3;
+            ctx.strokeRect(box.x, box.y, box.w, box.h);
+            
+            ctx.fillStyle = color;
+            ctx.globalAlpha = 0.2;
+            ctx.fillRect(box.x, box.y, box.w, box.h);
+            ctx.globalAlpha = 1.0;
+            
+            // Draw Label Background
+            ctx.fillStyle = color;
+            let text = CLASS_NAMES[box.cls];
+            let textWidth = ctx.measureText(text).width;
+            ctx.fillRect(box.x, box.y - 20, textWidth + 10, 20);
+            
+            // Draw Label Text
+            ctx.fillStyle = (box.cls === 3) ? "black" : "white"; // Black text for yellow background
+            ctx.font = "14px Arial";
+            ctx.fillText(text, box.x + 5, box.y - 5);
+        }
+
+        // Mouse Events
+        canvas.onmousedown = (e) => {
+            isDrawing = true;
+            let rect = canvas.getBoundingClientRect();
+            let scaleX = canvas.width / rect.width;
+            let scaleY = canvas.height / rect.height;
+            startX = (e.clientX - rect.left) * scaleX;
+            startY = (e.clientY - rect.top) * scaleY;
+            tempBox = { x: startX, y: startY, w: 0, h: 0, cls: currentClass };
+        };
+
+        canvas.onmousemove = (e) => {
+            if (!isDrawing) return;
+            let rect = canvas.getBoundingClientRect();
+            let scaleX = canvas.width / rect.width;
+            let scaleY = canvas.height / rect.height;
+            let mouseX = (e.clientX - rect.left) * scaleX;
+            let mouseY = (e.clientY - rect.top) * scaleY;
+            
+            let w = mouseX - startX;
+            let h = mouseY - startY;
+            tempBox = { x: startX, y: startY, w: w, h: h, cls: currentClass };
+            redraw();
+        };
+
+        canvas.onmouseup = () => {
+            isDrawing = false;
+            if (tempBox) {
+                // Normalize negative width/height
+                if (tempBox.w < 0) { tempBox.x += tempBox.w; tempBox.w = Math.abs(tempBox.w); }
+                if (tempBox.h < 0) { tempBox.y += tempBox.h; tempBox.h = Math.abs(tempBox.h); }
+                
+                // Only add if it has some size
+                if (tempBox.w > 5 && tempBox.h > 5) {
+                    boxes.push({ x: tempBox.x, y: tempBox.y, w: tempBox.w, h: tempBox.h, cls: tempBox.cls });
+                }
+                tempBox = null;
+            }
+            redraw();
+        };
+
+        function undo() {
+            boxes.pop();
+            redraw();
+        }
+
+        function clearBox() {
+            boxes = [];
+            tempBox = null;
+            redraw();
+        }
+
+        function save(hasMark) {
+            let filename = images[currentIndex];
+            let payload = {
+                subset: subset,
+                filename: filename,
+                boxes: []
+            };
+
+            if (hasMark) {
+                if (!boxes || boxes.length === 0) {
+                    alert("Please draw at least one box, or click 'No Mark'!");
+                    return;
+                }
+
+                let dw = 1.0 / canvas.width;
+                let dh = 1.0 / canvas.height;
+
+                boxes.forEach(b => {
+                    let x_center = (b.x + b.w / 2.0) * dw;
+                    let y_center = (b.y + b.h / 2.0) * dh;
+                    let w = b.w * dw;
+                    let h = b.h * dh;
+                    // Format: [class_id, x_center, y_center, w, h]
+                    payload.boxes.push([b.cls, x_center, y_center, w, h]);
+                });
+            }
+
+            fetch('/api/save', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            })
+            .then(r => r.json())
+            .then(data => {
+                console.log("Saved:", data);
+                nextImage();
+            });
+        }
+
+        function nextImage() {
+            currentIndex++;
+            loadImage();
+        }
+        
+        function prevImage() {
+            currentIndex--;
+            loadImage();
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Ignore if in an input field (unlikely here but good practice)
+            if (e.target.tagName === 'INPUT') return;
+
+            const key = e.key.toLowerCase();
+
+            if (key === 's') save(true);
+            if (key === 'd') save(false);
+            if (key === 'c') clearBox();
+            if (key === 'z') undo();
+            
+            // Class switching
+            if (key === '1') { currentClass = 0; updateClassDisplay(); }
+            if (key === '2') { currentClass = 1; updateClassDisplay(); }
+            if (key === '3') { currentClass = 2; updateClassDisplay(); }
+            if (key === '4') { currentClass = 3; updateClassDisplay(); }
+        });
+
+        // Init
+        loadImages();
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+@import 'tailwindcss';
+@import "flowbite/src/themes/default";
+@plugin "flowbite/plugin";
+
+@source "../../node_modules/flowbite";
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+
+@font-face {
+    font-family: 'Inter';
+    src: url('/fonts/inter/Inter-Regular.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Inter';
+    src: url('/fonts/inter/Inter-Bold.ttf') format('truetype');
+    font-weight: bold;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Inter';
+    src: url('/fonts/inter/Inter-BoldItalic.ttf') format('truetype');
+    font-weight: bold;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'Poppins';
+    src: url('/fonts/poppins/Poppins-Regular.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Poppins';
+    src: url('/fonts/poppins/Poppins-Bold.ttf') format('truetype');
+    font-weight: bold;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Poppins';
+    src: url('/fonts/poppins/Poppins-Black.ttf') format('truetype');
+    font-weight: 900;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Poppins';
+    src: url('/fonts/poppins/Poppins-SemiBold.ttf') format('truetype');
+    font-weight: 600;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Poppins';
+    src: url('/fonts/poppins/Poppins-MediumItalic.ttf') format('truetype');
+    font-weight: 500;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'Poppins';
+    src: url('/fonts/poppins/Poppins-Medium.ttf') format('truetype');
+    font-weight: 500;
+    font-style: normal;
+}
+
+
+
+:root {
+    /* --------------------- Fonts --------------------- */
+    --font-sans: 'Poppins', sans-serif;
+    --font-secondary: 'Inter', sans-serif;
+
+    /* --------------------- Colors --------------------- */
+
+    --color-primary: #2563eb; /* Primary blue (blue-600)*/
+    --color-primary-light: #93c5fd; /* Lighter shade of primary (blue-300)*/
+    --color-primary-dark: #1d4ed8; /* Darker shade of primary (blue-700)*/
+
+    --color-secondary: #d1d5db; /* Secondary gray (gray-300)*/
+    --color-secondary-light: #f9fafb; /* Light secondary (gray-50)*/
+    --color-secondary-dark: #6b7280; /* Dark secondary (gray-500)*/
+
+    --color-background: #f4f4f4; /* Background color */
+    --color-border: #e5e7eb; /* Border color (gray-200)*/
+
+    --color-text-dark: #1e1e1e; /* Default text color */
+    --color-text-white: #fff; /* Default text color  */
+    --color-text-muted: #A1A1AA; /* Default text muted color */
+    --color-text-light: #777777; /* Light text color for placeholders */
+
+    --color-txtbox-bg: #f9fafb; /* Text Box BG (gray-50)*/
+    --color-txtbox-label: #374151; /* Text Box BG (gray-700)*/
+    --color-select-bg: #f3f4f6; /* Select BG (gray-100)*/
+
+    --color-error: #ef4444; /* Error state color */
+    --color-success: #84cc16; /* Success state color */
+    --color-warning: #eab308; /* Warning state color */
+    --color-info: #22d3ee; /* Info state color */
+
+    /* --------------------- Spacing --------------------- */
+    --space-4xs: 4px;
+    --space-3xs: 6px;
+    --space-2xs: 8px;
+    --space-xs: 12px;
+    --space-sm: 16px;
+    --space-md: 32px;
+    --space-lg: 64px;
+    --space-xl: 128px;
+
+    /* --------------------- Box Shadow --------------------- */
+    --box-shadow-light: 0 2px 10px rgba(0, 0, 0, 0.1);
+    --box-shadow-medium: 0 4px 20px rgba(0, 0, 0, 0.15);
+    --box-shadow-heavy: 0 8px 40px rgba(0, 0, 0, 0.2);
+
+    /* -------- Breakpoints (Responsive Design) ----------- */
+    --breakpoint-xs: 480px;
+    --breakpoint-sm: 768px;
+    --breakpoint-md: 1024px;
+    --breakpoint-lg: 1200px;
+
+    /* --------------------- Z-Index --------------------- */
+    --z-index-header: 1000;
+    --z-index-modal: 1050;
+    --z-index-dropdown: 1100;
+
+    /* --------------------- Misc --------------------- */
+    --transition-speed: 0.5s ease-in-out;
+    --font-weight-regular: 400;
+    --font-weight-bold: 600;
+
+    /* Global Box Sizing */
+    --box-sizing: border-box;
+}
+
+
+
+@layer utilities {
+    .primary-text {
+        font-family: var(--font-sans) !important;
+    }
+
+    .inter-text {
+        font-family: var(--font-secondary) !important;
+    }
+
+}
+
+

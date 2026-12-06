@@ -1,0 +1,84 @@
+/* Button Primary */
+.button-primary {
+    font-weight: normal !important;
+    background-color: var(--color-primary);
+    color: var(--color-text-white);
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.7s ease;
+}
+
+.button-primary:disabled {
+    cursor: wait !important;
+}
+
+/* Button Primary Hover Effect */
+.button-primary:hover {
+    background-color: var(--color-primary-dark);
+    transform: scale(1.03);
+}
+
+/* Button Primary Focus */
+.button-primary:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.3);
+}
+
+/* Button Primary Disabled */
+.button-primary:disabled {
+    background-color: var(--color-border);
+    color: var(--color-text-light);
+    cursor: not-allowed;
+}
+
+
+.button-secondary {
+    font-weight: normal !important;
+    background-color: var(--color-scondary-light);
+    border: 1px solid var(--color-secondary);
+    cursor: pointer;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+/* Button Primary Hover Effect */
+.button-secondary:hover {
+    background-color: var(--color-select-bg);
+    font-weight: normal !important;
+    transform: scale(1.03);
+}
+
+/* Button Primary Focus */
+.button-secondary:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.3);
+}
+
+/* Button Primary Disabled */
+.button-secondary:disabled {
+    background-color: var(--color-border);
+    cursor: not-allowed;
+}
+
+
+
+/* Button Dropdown */
+.button-dropdown {
+    border: 1px solid var(--color-border);
+    background-color: var(--color-white);
+    color: var(--color-text-dark);
+    transition: var(--transition-speed);
+    cursor: pointer;
+}
+
+/* Button Dropdown Hover*/
+.button-dropdown:hover {
+    background-color: #f3f4f6;
+}
+
+/* Button Dropdown Hover Focus*/
+.button-dropdown:focus {
+    z-index: 10;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(203, 213, 225, 0.5);
+    background-color: #f3f4f6;
+}
